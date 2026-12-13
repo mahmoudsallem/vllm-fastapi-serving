@@ -66,7 +66,7 @@ k8s/             kustomize base for Kubernetes/OpenShift
 - **Timeouts & backpressure**: the gateway rejects with `429`/`503` instead
   of queueing unboundedly — a bounded queue protects p99 latency.
 - **Observability**: `/metrics` exposes request count, latency histogram and
-  token throughput; alert on queue depth and time-to-first-token.
+  alert on queue depth and time-to-first-token.
 
 ## License
 
