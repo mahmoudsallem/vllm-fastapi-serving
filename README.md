@@ -65,8 +65,8 @@ k8s/             kustomize base for Kubernetes/OpenShift
   loss; benchmark on your own eval set before shipping it.
 - **Timeouts & backpressure**: the gateway rejects with `429`/`503` instead
   of queueing unboundedly — a bounded queue protects p99 latency.
-- **Observability**: `/metrics` exposes request count, latency histogram and
-  alert on queue depth and time-to-first-token.
+- **Observability**: `/metrics` exposes request count and a latency histogram;
+  alert on queue depth and time-to-first-token (from the engine's own metrics).
 
 ## License
 
