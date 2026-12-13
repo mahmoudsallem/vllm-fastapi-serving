@@ -1,0 +1,32 @@
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    command: >
+      --model ${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct}
+      --enable-prefix-caching
+      --max-num-seqs 64
+      --gpu-memory-utilization 0.90
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    # not published: only the gateway talks to vLLM
+
+  gateway:
+    build: .
+    environment:
+      MODEL_ID: ${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct}
+      VLLM_BASE_URL: http://vllm:8000
+      API_KEYS: '["dev-key"]'
+    ports:
+      - "8000:8000"
+    depends_on:
+      - vllm
+
+volumes:
+  hf-cache:
