@@ -14,7 +14,7 @@ client ──► FastAPI gateway ──► vLLM engine (PagedAttention, continuo
               │                        │
               ├─ request validation    └─ GPU: tensor-parallel shards
               ├─ API-key auth
-              ├─ rate limiting / timeouts
+              ├─ bounded concurrency / timeouts
               └─ /healthz  /readyz  /metrics (Prometheus)
 ```
 
@@ -35,8 +35,8 @@ curl -H "Authorization: Bearer dev-key" -H "Content-Type: application/json" \
 
 ## Kubernetes / OpenShift
 
-Manifests in `k8s/` (Deployment, Service, HPA on GPU-utilisation proxy metric,
-ConfigMap, Secret template). On OpenShift, the same manifests apply; add a
+Manifests in `k8s/` (Deployment, Service, ConfigMap; Secret and the GPU
+vLLM Deployment are environment-specific placeholders). On OpenShift, the same manifests apply; add a
 Route instead of the Ingress and request GPUs via the NVIDIA GPU Operator.
 
 ```bash
@@ -71,3 +71,14 @@ k8s/             kustomize base for Kubernetes/OpenShift
 ## License
 
 MIT
+
+## Implemented vs planned
+
+Implemented in this template: API-key auth, request validation, bounded
+concurrency with 429 backpressure, upstream timeouts, /healthz, /readyz,
+Prometheus /metrics, Docker Compose stack, Kubernetes manifests for the
+gateway.
+
+Planned / not included: per-tenant rate limiting, HPA autoscaling, the GPU
+vLLM Deployment manifest, load-test numbers. Treat the production notes
+above as design guidance, not measured results from this repo.
